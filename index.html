@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Ice Slide - Documentation</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar"><ul>
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="quick-start.html">Quick Start</a></li>
+    <li><a href="generating.html">Generating</a></li>
+    <li><a href="api-reference.html">API Reference</a></li>
+    <li><a href="demos.html">Demos</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul></nav>
+
+  <div class="hero">
+    <h1>Simple Ice Slide</h1>
+    <p class="tagline">Ice puzzles for Unity that are generated, solved exactly and rated.</p>
+    <p class="sub-tagline">Simple Ice Slide builds a sliding ice puzzle from your settings, then proves it can be solved
+      and works out its <strong>par</strong>, the fewest slides it takes. The piece slides the way the player picks and
+      keeps going until something stops it, so the puzzle is finding the rocks, edges and patches of ground you can stop
+      against on the way to the goal. It can add Hazards, Arrows, pickups, cracked tiles and portals, on square boards or
+      shaped ones. Every puzzle is rated 1 to 5 stars and can be saved as a ScriptableObject, exported as a PNG or SVG
+      picture, or played in the included 3D demo.</p>
+    <div class="pill">Version 1.0, by Living Failure</div>
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On this page</h3>
+      <ul>
+        <li><a href="#what">What it is</a></li>
+        <li><a href="#rules">The rules</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#verified">Why "verified"</a></li>
+        <li><a href="#start">Getting started</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+      <div class="section">
+        <h2 id="what">What it is</h2>
+        <p>Simple Ice Slide is an ice puzzle generator with a solver built in. A piece sits on a grid, and the player sends
+          it north, east, south or west. It doesn't stop on the next cell: it slides on until something stops it, so a
+          cell you can see may be one you can never stop on. You choose the board and what goes on it, and it builds a
+          puzzle for you. Then it searches every position the puzzle can reach, so you know for certain that it can be
+          solved and how many slides the best solution takes.</p>
+        <p>The core doesn't care what the puzzle looks like. Cells are named by what they do, not by what they are: an
+          <strong>Obstacle</strong> stops the piece (a rock, a wall, a crate), a <strong>Hazard</strong> ends the attempt
+          (a hole, lava, spikes) and <strong>Normal</strong> floor stops it on the cell itself (a patch of ground). Ice is
+          the genre's name and the demo's look, never a name in the data. In the editor pictures and in the demo every
+          gimmick has its own shape as well as its own colour, so colour-blind players can tell them apart.</p>
+        <p>Everything is deterministic. The same settings and the same seed always give the same puzzle, and every puzzle
+          keeps the settings and seed it was made from. When the generator can't give you exactly what you asked for, it
+          says so in the puzzle's notes instead of quietly handing you something else.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="rules">The rules</h2>
+        <div class="feature-grid">
+          <div class="feature-card"><h4>Slide until stopped</h4><p>The piece keeps sliding until the next cell is the
+            board's edge or an Obstacle, then rests in front of it. A Normal cell stops it on that cell.</p></div>
+          <div class="feature-card"><h4>Reach the goal</h4><p>By default the goal catches the piece as it slides over. Turn
+            <span class="k">GoalCatches</span> off and the piece has to come to rest on the goal against something, which
+            makes for a different kind of puzzle.</p></div>
+          <div class="feature-card"><h4>Take the pickups first</h4><p>With pickups on the board, the goal only counts once
+            the piece has taken every one, by sliding over it or stopping on it.</p></div>
+          <div class="feature-card"><h4>Avoid the Hazards</h4><p>A slide that ends in a Hazard loses the attempt. What that
+            means is up to your game: the demo plays the fall and puts the piece back where it was.</p></div>
+        </div>
+        <div class="callout info"><p>A slide the rules don't allow simply doesn't happen, and the rules say why: the edge or
+          an Obstacle is right next to the piece, or Arrows and portals would carry it round for ever. The solver and your
+          game use the same rules, so they always agree.</p></div>
+      </div>
+
+      <div class="section">
+        <h2 id="features">Features</h2>
+        <div class="feature-grid">
+          <div class="feature-card"><h4>Proven par</h4><p>The solver searches every position the puzzle can reach, so the
+            par is the true minimum and not an estimate. It also counts how many best solutions there are.</p></div>
+          <div class="feature-card"><h4>Difficulty in stars</h4><p>A 1 to 5 star rating from the par and the number of
+            places the piece can come to rest, which is the room a player has to get lost in. Ask for a star count and the
+            generator keeps trying until it gets one.</p></div>
+          <div class="feature-card"><h4>Board size and shape</h4><p>Boards from 3 to 32 cells each way, as a full
+            rectangle, a cross, ring, diamond, circle, heart, L, T or U, or any outline you type in, with Obstacles on up
+            to 45% of it to start with.</p></div>
+          <div class="feature-card"><h4>Gimmicks</h4><p>Up to 16 ground spots, 8 Hazards, 8 Arrows that turn the piece, 8
+            pickups, 4 cracked tiles that break into a rock or a hole behind the piece, and 2 portal pairs.</p></div>
+          <div class="feature-card"><h4>Every gimmick matters</h4><p>Each one is placed where it changes the puzzle most,
+            and none is left doing nothing. Pickups, cracked tiles and portal pairs lengthen the best solution or are
+            needed to solve it at all.</p></div>
+          <div class="feature-card"><h4>Dead ends on your terms</h4><p>Every puzzle reports whether the piece can reach a
+            place it can never win from. By default you only get puzzles where that can't happen, or you can allow them or
+            ask for at least one.</p></div>
+          <div class="feature-card"><h4>Long detours</h4><p>Ask for a start where at least one wrong turn sends the piece
+            round a loop of 4 or more extra slides before it gets back on track.</p></div>
+          <div class="feature-card"><h4>Printable export</h4><p>Save any puzzle as a PNG or SVG: the colour view, a black
+            on white printable sheet that draws every gimmick by its shape alone, or an answer key with the best solution
+            drawn on as a line.</p></div>
+          <div class="feature-card"><h4>ScriptableObjects</h4><p>Save single puzzles or ordered packs, with inspectors
+            that preview, re-check and regenerate them.</p></div>
+          <div class="feature-card"><h4>Play rules included</h4><p><span class="k">SlideRules</span> tells your game what a
+            slide does and every cell it passes through, using the same rules the solver counted with, so the game and the
+            par always agree. It also gives hints from any position.</p></div>
+          <div class="feature-card"><h4>Editor tooling</h4><p>One Ice Slide Generator window with 22 presets, an Auto button
+            that fixes settings that fight each other, and generation on a background thread with a progress bar, Cancel
+            and a time limit. Step through the best solution slide by slide on the board.</p></div>
+          <div class="feature-card"><h4>A 3D demo</h4><p>Four game modes with endless puzzles and 44 ready-made levels,
+            with sounds and effects, all built in code. It works in URP, HDRP and the Built-in pipeline.</p></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 id="how">How it works</h2>
+        <div class="step"><div class="step-number">1</div><div class="step-content">
+          <h4>Configure</h4><p>Pick the board, the goal rule, the dead-end rule and the gimmicks, in the Ice Slide Generator
+          window or with a <span class="k">SlideSettings</span> object in code.</p></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-content">
+          <h4>Lay out</h4><p>The board is cut to its outline and Obstacles are dealt at random. The start and the goal go on
+          the pair of cells furthest apart in slides.</p></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-content">
+          <h4>Climb</h4><p>One cell at a time flips between ice and Obstacle, and the change is kept when the puzzle doesn't
+          get worse: a longer par, more choices, more tempting wrong turns. Every so often the start and goal are picked
+          again. With a star target, the climb stops short of the next star level.</p></div></div>
+        <div class="step"><div class="step-number">4</div><div class="step-content">
+          <h4>Place the gimmicks</h4><p>Pickups, cracked tiles and portal pairs each go where they lengthen the solution
+          most, and then the walls are climbed again with them on the board. Arrows go where a wrong turn costs the most,
+          and Hazards where they catch the most careless slides. Border rows and columns that are all Obstacles are
+          cropped away.</p></div></div>
+        <div class="step"><div class="step-number">5</div><div class="step-content">
+          <h4>Rate and check</h4><p>The finished puzzle is solved again from its start. It records the par, one best
+          solution, how many best solutions exist, whether the piece can get stuck, and the stars. A puzzle that misses
+          what you asked for is built again from the next seed.</p></div></div>
+        <div class="step"><div class="step-number">6</div><div class="step-content">
+          <h4>Use it</h4><p>Save it as an asset, export a picture of it, play it in the demo, or read the
+          <span class="k">SlideData</span> in your own scripts.</p></div></div>
+      </div>
+
+      <div class="section">
+        <h2 id="verified">Why "verified"</h2>
+        <p>Ice puzzles are easy to get wrong by hand. A goal can turn out to be one the piece only ever slides past, a
+          shortcut can skip the whole route you designed, and a single slide can strand the piece for good. Simple Ice Slide
+          proves the things you design around:</p>
+        <ul>
+          <li><strong>The par is real.</strong> It is the shortest solution that exists, so a 30-slide puzzle really takes
+            30 slides.</li>
+          <li><strong>Every position is searched.</strong> A puzzle is only accepted when the search covered every position
+            it can reach. A search that was cut short is marked as not proven instead.</li>
+          <li><strong>Getting stuck is measured.</strong> Every puzzle reports whether the piece can reach a place it can
+            never win from, and by default you only get puzzles where it can't.</li>
+          <li><strong>Gimmicks earn their place.</strong> A pickup, cracked tile or portal pair that the best solution
+            could do without isn't left on the board, and no Arrow is left that no slide ever reaches.</li>
+          <li><strong>Misses are reported.</strong> When a star count, a par window or a gimmick that doesn't fit can't be
+            met, the puzzle's notes say what happened and what you got instead.</li>
+        </ul>
+        <div class="callout warning"><p><strong>Two honest limits:</strong> stars follow the board's size (5 x 5 gives 1 to
+          2 stars, 8 x 8 about 3, 10 x 10 about 4 and 14 x 14 and up 5), so a target far from the size comes back as the
+          closest with a note. And many pickups with cracked tiles on a big board can take 10 to 40 seconds a board. The
+          window has a time limit (60 seconds by default) and keeps the closest board that finished, with a note.</p></div>
+      </div>
+
+      <div class="section">
+        <h2 id="start">Getting started</h2>
+        <p>Open <strong>Window &gt; Living Failure &gt; Simple Ice Slide &gt; Ice Slide Generator</strong>, pick a preset,
+          press <strong>Generate</strong> and look at the analysis on the right. Then open the demo scene and play. The
+          <a href="quick-start.html">Quick Start</a> walks through the whole loop in about five minutes.</p>
+      </div>
+
+    </main>
+  </div>
+
+  <div class="footer">
+    <p>Simple Ice Slide by Living Failure. <a href="about.html">About and support</a></p>
+  </div>
+
+</div>
+</body>
+</html>

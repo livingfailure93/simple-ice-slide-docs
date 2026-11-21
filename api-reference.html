@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Ice Slide - API Reference</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View:</span>
+    <a href="index.html" class="format-link">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar"><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="quick-start.html">Quick Start</a></li>
+    <li><a href="generating.html">Generating</a></li>
+    <li><a href="api-reference.html" class="active">API Reference</a></li>
+    <li><a href="demos.html">Demos</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul></nav>
+
+  <div class="hero">
+    <h1>API Reference</h1>
+    <p class="tagline">Every public type you are likely to use, and what it does.</p>
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On this page</h3>
+      <ul>
+        <li><a href="#layout">Assemblies and numbers</a></li>
+        <li><a href="#generator">SlideGenerator</a></li>
+        <li><a href="#settings">SlideSettings and enums</a></li>
+        <li><a href="#data">SlideData</a></li>
+        <li><a href="#play">Playing: SlideRules</a></li>
+        <li><a href="#solver">Solving and rating</a></li>
+        <li><a href="#byhand">A puzzle by hand</a></li>
+        <li><a href="#presets">Presets, Auto and audit</a></li>
+        <li><a href="#pictures">Pictures</a></li>
+        <li><a href="#assets">ScriptableObjects</a></li>
+        <li><a href="#demo">Demo components</a></li>
+        <li><a href="#blocks">Building blocks</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+      <div class="section">
+        <h2 id="layout">Assemblies and numbers</h2>
+        <table>
+          <tr><th>Assembly</th><th>What is in it</th></tr>
+          <tr><td><code>SimpleIceSlide</code></td><td>The core: the generator, the solver, the play rules, the puzzle data, the
+            pictures and the ScriptableObjects. It has no package dependencies, and everything but the ScriptableObjects is
+            plain C# that also runs outside Unity.</td></tr>
+          <tr><td><code>SimpleIceSlide.Demo</code></td><td>The 3D demo: the board, the game, the HUD, the hub, sounds and
+            effects. It uses the Input System and Unity UI packages, and HDRP when that package is installed.</td></tr>
+          <tr><td><code>SimpleIceSlide.Editor</code></td><td>The Ice Slide Generator window, the inspectors, the
+            documentation menu and the build step that keeps the demo's shader. Editor only.</td></tr>
+        </table>
+        <p>Everything below is in the <span class="k">SimpleIceSlide</span> namespace unless it says
+          <span class="k">SimpleIceSlide.Demo</span>. The core uses plain numbers throughout:</p>
+        <ul>
+          <li><strong>Cells</strong> are numbered <code>y * Width + x</code>, with row 0 at the bottom, so cell 0 is the
+            bottom left corner.</li>
+          <li><strong>Directions</strong> are 0 North (y + 1), 1 East (x + 1), 2 South and 3 West. <span class="k">Dirs</span>
+            has them as <code>North</code>, <code>East</code>, <code>South</code>, <code>West</code> and
+            <code>Count</code>, with <code>Dx(dir)</code>, <code>Dy(dir)</code>, <code>Opposite(dir)</code> and
+            <code>Name(dir)</code>.</li>
+          <li><strong>Pickups and cracked tiles</strong> are tracked as bit masks: bit i of a position's
+            <code>Taken</code> is <code>Pickups[i]</code>, and bit i of <code>Broken</code> is
+            <code>Cracked[i]</code>.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2 id="generator">SlideGenerator</h2>
+        <p>The entry point. Every method copies and clamps the settings first, so your object is never changed, and the
+          same settings with the same seed always give the same puzzle. A null settings object means the defaults, and an
+          empty seed means a fresh random one.</p>
+        <table>
+          <tr><th>Method</th><th>What it does</th></tr>
+          <tr><td><code>SlideData Generate(SlideSettings settings)</code></td><td>One puzzle from this exact seed, solved and
+            rated.</td></tr>
+          <tr><td><code>SlideData GenerateVerified(SlideSettings settings, CancellationToken cancel = default)</code></td>
+            <td>Tries the seed, then the seed with <code>#1</code>, <code>#2</code> and so on, up to
+            <code>MaxAttempts</code>, until a puzzle is sound (see <code>IsSound</code>) and rated
+            <code>TargetDifficulty</code> stars (0 means any). On a miss it returns the closest puzzle with a note. If it is
+            cancelled before the first puzzle, it throws <code>OperationCanceledException</code>.</td></tr>
+          <tr><td><code>SlideData GenerateVerified(SlideSettings settings, CancellationToken cancel, IProgress&lt;SlideProgress&gt; progress, double timeLimitSeconds = 0)</code></td>
+            <td>The same with progress and a time limit. The progress hears about 10 times a second which board it is on
+            and what that board is doing. A cancel stops it within a fraction of a second, even in the middle of a board.
+            Past the time limit (0 means none) it returns the closest puzzle of the boards that finished, with a note. When
+            no board finished in time it throws <code>TimeoutException</code>, saying what the first board was still
+            doing.</td></tr>
+          <tr><td><code>List&lt;SlideData&gt; GenerateBatch(SlideSettings settings, int count, CancellationToken cancel = default)</code></td>
+            <td>A pack of verified puzzles with seeds <code>root-0</code>, <code>root-1</code> and so on.</td></tr>
+          <tr><td><code>Task&lt;SlideData&gt; GenerateAsync(...)</code>, <code>GenerateVerifiedAsync(...)</code></td><td>The
+            same on a background thread.</td></tr>
+          <tr><td><code>Task&lt;List&lt;SlideData&gt;&gt; GenerateBatchAsync(SlideSettings settings, int count, IProgress&lt;int&gt; progress = null, CancellationToken cancel = default)</code></td>
+            <td>A batch on a background thread, reporting how many are done (1 to count).</td></tr>
+          <tr><td><code>bool IsSound(SlideData m, SlideSettings s)</code></td><td>The hard requirements verified generation
+            uses: proven by a complete search, solvable, the par inside the window, the dead-end rule kept, a long detour
+            when asked, and at least the Hazards, Arrows, pickups, cracked tiles and portal pairs asked for.</td></tr>
+          <tr><td><code>bool HitsTargets(SlideData m, SlideSettings s)</code></td><td>True when the puzzle has the stars the
+            settings aim for (a target of 0 is always met).</td></tr>
+        </table>
+        <p><span class="k">SlideProgress</span> holds <code>Attempt</code> and <code>Attempts</code> (the board being tried,
+          from 1, and how many may be tried), <code>Stage</code> in plain words ("placing pickups"), <code>Seconds</code>
+          since the puzzle started and <code>Limit</code>. Its <code>ToString()</code> reads like "board 2 of 40: placing
+          pickups (1.3 s)".</p>
+      </div>
+
+      <div class="section">
+        <h2 id="settings">SlideSettings and enums</h2>
+        <p><span class="k">SlideSettings</span> holds every input to the generator. Each field, its range and what it
+          does is on the <a href="generating.html">Generating</a> page. It also has:</p>
+        <table>
+          <tr><th>Member</th><th>What it does</th></tr>
+          <tr><td><code>SlideSettings Clamp()</code></td><td>Puts every field into its valid range, in place, and returns
+            the same object.</td></tr>
+          <tr><td><code>SlideSettings Clone()</code></td><td>A copy. The custom outline's rows are copied too, so the two
+            never share them.</td></tr>
+          <tr><td><code>MaxNormalSpots</code>, <code>MaxHazards</code>, <code>MaxArrows</code>, <code>MaxPickups</code>,
+            <code>MaxCracked</code>, <code>MaxPortals</code></td><td>The most of each the generator places: 16, 8, 8, 8, 4
+            and 2.</td></tr>
+        </table>
+        <table>
+          <tr><th>Enum</th><th>Values</th></tr>
+          <tr><td><code>SlideDeadEnds</code></td><td><code>None</code> (a wrong slide only costs moves),
+            <code>Allowed</code> and <code>Wanted</code> (at least one)</td></tr>
+          <tr><td><code>SlideCrack</code></td><td>What a cracked tile breaks into: <code>Obstacle</code> or
+            <code>Hazard</code></td></tr>
+          <tr><td><code>BoardOutline</code></td><td><code>Full</code>, <code>Cross</code>, <code>Ring</code>,
+            <code>Diamond</code>, <code>Circle</code>, <code>Heart</code>, <code>L</code>, <code>T</code>, <code>U</code>
+            and <code>Custom</code> (your own rows of text)</td></tr>
+          <tr><td><code>SlideBlock</code></td><td>Why a slide can't start: <code>None</code> (it can), <code>Edge</code>
+            (the board's edge, or a cell outside a shaped board, is right next to the piece), <code>Obstacle</code> (one is
+            right next to it, a broken cracked tile included) and <code>Loop</code> (Arrows or portals would carry it round
+            for ever)</td></tr>
+          <tr><td><code>SlideEnd</code></td><td>How a slide ends: <code>Rest</code> or <code>Lost</code> (it entered a
+            Hazard)</td></tr>
+          <tr><td><code>ExportStyle</code></td><td><code>AsShown</code>, <code>Printable</code> and
+            <code>AnswerKey</code></td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="data">SlideData</h2>
+        <p>One puzzle, plain and serializable. Every cell is ice unless a list says otherwise, and a cell is in at most one
+          of the board lists. The generator fills in the board and the verdict, and you can build one by hand too (see
+          <a href="#byhand">A puzzle by hand</a>).</p>
+        <table>
+          <tr><th>Member</th><th>What it is</th></tr>
+          <tr><td><code>int Width, Height</code></td><td>The board's size in cells (2 to 32 a side).</td></tr>
+          <tr><td><code>List&lt;int&gt; Obstacles</code></td><td>Cells the piece can't enter: it rests in front of them (a
+            wall, a rock, a crate: your game's choice).</td></tr>
+          <tr><td><code>List&lt;int&gt; Hazards</code></td><td>Cells that end the attempt when the piece enters them (a pit,
+            lava, spikes).</td></tr>
+          <tr><td><code>List&lt;int&gt; Normal</code></td><td>Normal floor: the piece rests on the first one it enters.</td></tr>
+          <tr><td><code>List&lt;int&gt; Outside</code></td><td>Cells a shaped board cuts away. The piece rests in front of them
+            as at the edge. Draw them as nothing.</td></tr>
+          <tr><td><code>List&lt;SlideArrow&gt; Arrows</code></td><td>Tiles that carry the piece one cell their
+            <code>Dir</code> when it enters them, turning or pushing the slide. Each has a <code>Cell</code> and a
+            <code>Dir</code>.</td></tr>
+          <tr><td><code>List&lt;int&gt; Pickups</code></td><td>Cells holding something the piece takes as it passes over or
+            stops on them. With any, the goal only wins once every one is taken.</td></tr>
+          <tr><td><code>List&lt;int&gt; Cracked</code>, <code>SlideCrack CrackedBecomes</code></td><td>Ice that holds once:
+            when the piece leaves one, it breaks into an Obstacle or a Hazard for the rest of the attempt.</td></tr>
+          <tr><td><code>List&lt;SlidePortal&gt; Portals</code></td><td>Pairs of cells <code>A</code> and <code>B</code>. A
+            slide that enters one end comes out of the other, still sliding the same way.</td></tr>
+          <tr><td><code>int Start</code>, <code>int Goal</code>, <code>bool GoalCatches</code></td><td>Where the piece
+            starts, where it must come to rest to win, and whether sliding over the goal stops it there.</td></tr>
+          <tr><td><code>string Seed</code>, <code>SlideSettings Settings</code></td><td>What it was made from, so it can be
+            made again. Both are empty on a hand-made puzzle.</td></tr>
+          <tr><td><code>bool Complete</code>, <code>bool Solvable</code>, <code>int Par</code></td><td>Whether the search
+            finished (false means the budget cut it short, and nothing below is proven), whether it can be won, and the
+            proven fewest slides (-1 when unsolvable or not proven).</td></tr>
+          <tr><td><code>long OptimalCount</code>, <code>bool CountComplete</code>, <code>bool Unique</code></td><td>How many
+            best solutions there are, whether that count is complete (it stops at 1,000,000,000), and whether there is
+            exactly one.</td></tr>
+          <tr><td><code>bool CanGetStuck</code>, <code>float DeadEndShare</code>, <code>List&lt;int&gt; DeadEndStops</code></td>
+            <td>Whether the piece can come to rest somewhere it can never win from, the share of resting places that are
+            like that, and which cells they are.</td></tr>
+          <tr><td><code>long States</code>, <code>long Places</code></td><td>The positions the search explored, and the
+            distinct cells the piece can come to rest on. The stars use <code>Places</code>.</td></tr>
+          <tr><td><code>List&lt;int&gt; Solution</code></td><td>One best solution, as directions.</td></tr>
+          <tr><td><code>int Choices</code>, <code>Decoys</code>, <code>WrongTurns</code>, <code>LongDetours</code>,
+            <code>FatalStops</code>, <code>FatalMoves</code></td><td>How the solution feels: stops with a real choice, stops
+            where a wrong slide ends nearer the goal, wrong slides from the solution's stops, wrong turns costing 4 or more
+            extra slides, stops where a careless slide ends in a Hazard, and slides from any resting place that end in a
+            Hazard. Each is -1 when not proven.</td></tr>
+          <tr><td><code>List&lt;int&gt; SideStops</code>, <code>List&lt;int&gt; SideStopCosts</code></td><td>Resting places on
+            no best solution that can still reach the goal, the costliest first, and the extra slides a visit costs. A game
+            can put an optional chest or a side room there.</td></tr>
+          <tr><td><code>int Difficulty</code>, <code>float Score</code></td><td>The 1 to 5 star rating (0 when not proven) and
+            the score it comes from.</td></tr>
+          <tr><td><code>List&lt;string&gt; Notes</code></td><td>Plain-words notes from the generator and the solver. The
+            <a href="generating.html#honesty">Generating</a> page lists them.</td></tr>
+          <tr><td><code>Cells</code>, <code>X(cell)</code>, <code>Y(cell)</code>, <code>Cell(x, y)</code>,
+            <code>Clone()</code></td><td>Cell arithmetic, and a deep copy.</td></tr>
+          <tr><td><code>MinSize</code>, <code>MaxSize</code>, <code>MaxPickups</code>, <code>MaxCracked</code>,
+            <code>MaxPortals</code></td><td>What the data itself allows on a hand-made board: 2 to 32 a side, 24 pickups, 6
+            cracked tiles and 8 portal pairs. The generator places fewer.</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="play">Playing: SlideRules</h2>
+        <p>The rules a game plays by. They are the same rules the solver counted with, so a game built on them always
+          agrees with the par.</p>
+        <table>
+          <tr><th>Method</th><th>What it does</th></tr>
+          <tr><td><code>SlidePlay NewGame(SlideData m)</code></td><td>The starting position.</td></tr>
+          <tr><td><code>bool TryMove(SlideData m, SlidePlay play, int dir, List&lt;int&gt; path, out string reason)</code></td>
+            <td>Slides the piece and updates the position in place: it rests where the slide ends, or <code>Lost</code>
+            turns true when it ends in a Hazard, every pickup it entered is taken and every cracked tile it left is broken.
+            <code>path</code>, when given, is cleared and gets every cell entered, in order, for a game to animate. A portal
+            entered is followed by its twin. On a refusal it returns false with a short reason, such as "an Obstacle stands
+            on 23, right next to the piece". Overloads leave out the path, or the path and the reason.</td></tr>
+          <tr><td><code>SlideBlock Preview(SlideData m, SlidePlay play, int dir, out int end, out SlideEnd how, List&lt;int&gt; path = null)</code></td>
+            <td>Where a slide would end and how, without moving anything.</td></tr>
+          <tr><td><code>SlideBlock Blocked(SlideData m, SlidePlay play, int dir)</code></td><td>Why a slide can't start,
+            without changing anything.</td></tr>
+          <tr><td><code>List&lt;int&gt; LegalMoves(SlideData m, SlidePlay play)</code></td><td>The directions a player can
+            slide now, slides into Hazards included. Empty when the puzzle is solved or the attempt is lost.</td></tr>
+          <tr><td><code>bool Hint(SlideData m, SlidePlay play, out int dir, int stateBudget = SlideSolver.DefaultBudget)</code></td>
+            <td>The first slide of a best way on from here. False when the puzzle is solved, the attempt is lost, or the
+            goal can't be reached from here any more, which is how a game can say "there's no way to finish from here:
+            undo or restart".</td></tr>
+          <tr><td><code>bool IsSolved(SlideData m, SlidePlay play)</code>, <code>bool IsLost(SlidePlay play)</code></td>
+            <td>Won (resting on the goal with every pickup taken), and lost (the piece entered a Hazard).</td></tr>
+          <tr><td><code>bool IsTaken(m, play, cell)</code>, <code>int PickupsLeft(m, play)</code>,
+            <code>bool IsBroken(m, play, cell)</code></td><td>How the pickups and cracked tiles stand in this
+            position.</td></tr>
+          <tr><td><code>int Twin(SlideData m, int cell)</code></td><td>The other end of the portal on a cell, or -1. In a
+            slide's path a portal is followed by its twin: draw that step as a jump.</td></tr>
+          <tr><td><code>bool Validate(SlideData m, out string error)</code></td><td>Checks that the data makes sense: sizes,
+            every listed cell on the board and in one list only, the start and goal on floor and apart, and the limits on
+            pickups, cracked tiles and portals. It doesn't say whether the puzzle can be solved; the solver does.</td></tr>
+        </table>
+        <p><span class="k">SlidePlay</span> is the position in play, and the only thing a game has to keep between
+          slides:</p>
+        <table>
+          <tr><th>Member</th><th>What it is</th></tr>
+          <tr><td><code>int Cell</code></td><td>Where the piece is.</td></tr>
+          <tr><td><code>bool Lost</code></td><td>The piece entered a Hazard. What happens next is your game's choice: the
+            demo puts the position back to before that slide.</td></tr>
+          <tr><td><code>int Taken</code>, <code>int Broken</code></td><td>The pickups taken and the cracked tiles broken, as
+            bit masks.</td></tr>
+          <tr><td><code>SlidePlay Clone()</code></td><td>A copy, for undo.</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="solver">Solving and rating</h2>
+        <table>
+          <tr><th>Member</th><th>What it does</th></tr>
+          <tr><td><code>SlideVerdict SlideSolver.Solve(SlideData m, int stateBudget = DefaultBudget)</code></td><td>Solves a
+            puzzle from its start.</td></tr>
+          <tr><td><code>SlideVerdict SlideSolver.SolveFrom(SlideData m, SlidePlay play, int stateBudget = DefaultBudget)</code></td>
+            <td>Solves on from a position in play: its <code>Par</code> is the slides still needed, and a lost position has
+            no way on.</td></tr>
+          <tr><td><code>SlideVerdict SlideSolver.Verify(SlideData m, int stateBudget = DefaultBudget)</code></td><td>Solves
+            and writes the verdict, the feel and the stars into the puzzle, with a note when the budget cut the search
+            short. Use it after building or changing a puzzle by hand.</td></tr>
+          <tr><td><code>SlideSolver.DefaultBudget</code>, <code>SlideSolver.CountCap</code></td><td>1,000,000 positions,
+            and the 1,000,000,000 where the best-solution count stops.</td></tr>
+          <tr><td><code>SlideDifficulty.Score(m)</code>, <code>Score(par, places)</code>, <code>Stars(score)</code>,
+            <code>Stars(m)</code>, <code>Ceiling(stars)</code>, <code>Bands</code></td><td>The stars: the score is the
+            square root of par times resting places, read against the bands on the
+            <a href="generating.html#stars">Generating</a> page. <code>Ceiling</code> is the score a puzzle must stay
+            under to have at most that many stars.</td></tr>
+        </table>
+        <p><span class="k">SlideVerdict</span> holds <code>Solvable</code>, <code>Par</code>, <code>Count</code>,
+          <code>CountComplete</code>, <code>Unique</code>, <code>CanGetStuck</code>, <code>BudgetCut</code>,
+          <code>Explored</code>, <code>Places</code>, the dead-end and feel numbers that <code>Verify</code> copies into the
+          puzzle, and one best solution as <code>Moves</code> (directions).</p>
+        <div class="callout info"><p>Plain ice needs at most one position per cell. Each pickup and cracked tile can double
+          that, so a board with 8 pickups and 4 cracked tiles can have thousands of positions per cell. The generator only
+          accepts puzzles whose search finished, and a solve you call yourself with too small a budget is marked as not
+          proven, with a note.</p></div>
+      </div>
+
+      <div class="section">
+        <h2 id="byhand">A puzzle by hand</h2>
+        <p>Fill in the board and the puzzle, check it with <span class="k">SlideRules.Validate</span>, then let the solver
+          write the verdict. This 5 x 5 board puts the goal in the middle with a rock above it, so a slide north up the
+          middle column stops on it. A pickup in the top right corner has to be fetched first. The comments show what it
+          prints.</p>
+<pre><code>using System.Collections.Generic;
+using System.Linq;
+using SimpleIceSlide;
+using UnityEngine;
+
+var m = new SlideData
+{
+    Width = 5, Height = 5,
+    Start = 0,                            // cell (0, 0), bottom left
+    Goal = 12,                            // cell (2, 2), the middle
+    GoalCatches = false,                  // the piece has to come to rest on the goal
+    Obstacles = new List&lt;int&gt; { 3, 17 },  // cells (3, 0) and (2, 3)
+    Pickups = new List&lt;int&gt; { 24 },       // a pickup in the top right corner
+};
+
+if (!SlideRules.Validate(m, out string error)) Debug.LogError(error);
+SlideSolver.Verify(m);
+Debug.Log(SlideAudit.Short(m));                                   // 5 x 5, par 6, 1 star, unique
+Debug.Log(string.Join(" ", m.Solution.Select(d =&gt; "NESW"[d])));   // N E W S E N
+
+var start = SlideRules.NewGame(m);
+var path = new List&lt;int&gt;();
+SlideRules.TryMove(m, start, 1, path, out _);   // east
+Debug.Log($"Rests on {start.Cell} after passing {string.Join(", ", path)}");   // Rests on 2 after passing 1, 2</code></pre>
+        <p>Without the pickup the same board takes 2 slides, east and then north, so the pickup really is part of the
+          puzzle: the piece slides up to the top row, across to the pickup, back, down and then the 2 slides home.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="presets">Presets, Auto and audit</h2>
+        <table>
+          <tr><th>Member</th><th>What it does</th></tr>
+          <tr><td><code>SlidePresets.All</code></td><td>The 22 presets. Each <code>SlidePreset</code> has a
+            <code>Name</code> ("Gimmicks/Portals"), a <code>Description</code>, and <code>Make()</code>, which returns fresh
+            settings.</td></tr>
+          <tr><td><code>SlideSettings SlidePresets.Tune(SlideSettings s, List&lt;string&gt; changes)</code></td><td>The Auto
+            button: a copy with settings that fight each other fixed, and a line in <code>changes</code> for each
+            fix.</td></tr>
+          <tr><td><code>bool SlideAudit.MeetsRequest(SlideData m)</code></td><td>True when a puzzle got everything its
+            settings asked for. A hand-made puzzle only needs to be proven and solvable.</td></tr>
+          <tr><td><code>List&lt;string&gt; SlideAudit.Missing(SlideData m)</code></td><td>What it missed, in plain words, such
+            as "1 of 2 portal pairs" or "4 stars, asked 3". Empty when it got everything.</td></tr>
+          <tr><td><code>bool SlideAudit.Verify(SlideData m, out string before, out string after)</code></td><td>Solves again
+            and restamps the verdict. Returns true when the verdict changed. Data that fails <code>Validate</code> is left
+            alone, with the reason in <code>after</code>.</td></tr>
+          <tr><td><code>SlideData SlideAudit.Reroll(SlideData m)</code></td><td>A fresh puzzle from the same settings and a
+            new seed, or null for a hand-made one. An overload takes a cancel, progress and a time limit.</td></tr>
+          <tr><td><code>bool SlideAudit.Generated(SlideData m)</code></td><td>True when the puzzle came from the generator
+            (it has a seed and settings).</td></tr>
+          <tr><td><code>string SlideAudit.Short(SlideData m)</code></td><td>One line, such as "8 x 8, par 22, 3 stars,
+            unique".</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="pictures">Pictures</h2>
+        <p><span class="k">SlideExport</span> draws a puzzle with no Unity code at all, so it also works in tools and on a
+          server.</p>
+        <table>
+          <tr><th>Member</th><th>What it does</th></tr>
+          <tr><td><code>byte[] Png(SlideData m, ExportOptions options = null)</code></td><td>A .png file's bytes.</td></tr>
+          <tr><td><code>string Svg(SlideData m, ExportOptions options = null)</code></td><td>An SVG document, which stays
+            sharp at any size.</td></tr>
+          <tr><td><code>byte[] Pixels(SlideData m, ExportOptions options, out int width, out int height)</code></td><td>Raw
+            RGBA bytes, top row first. Another overload also gives a <code>PictureFrame</code>, whose
+            <code>CellAt(px, py)</code> and <code>CellCentre(cell, out px, out py)</code> map a point on the picture to a cell
+            and back.</td></tr>
+          <tr><td><code>int FitSize(SlideData m, ExportOptions options, int maxWidth, int maxHeight)</code></td><td>The
+            <code>Size</code> that fits a picture in a box.</td></tr>
+          <tr><td><code>SlidePlay PlayAt(SlideData m, int step)</code></td><td>The position after the first
+            <code>step</code> slides of the stored solution.</td></tr>
+          <tr><td><code>List&lt;LegendIcon&gt; Legend(SlideData m, int step, int iconPx)</code></td><td>The picture's legend as
+            lines of text, each with its icon, for drawing beside the board in your own font.</td></tr>
+        </table>
+        <p><span class="k">ExportOptions</span> has <code>Style</code>, <code>Size</code> (the board's longer side in pixels,
+          1600 by default), <code>Step</code> (-1 for the start, or a step of the solution, with the slides so far drawn as a
+          line), <code>Legend</code> and <code>Piece</code> (false leaves the piece off, for a 3D view that puts a real one on
+          top).</p>
+        <table>
+          <tr><th>Type</th><th>What it does</th></tr>
+          <tr><td><code>SlideSketch</code></td><td>A puzzle as drawing marks in board units, which is what the pictures and
+            the editor preview draw. <code>Build(m, play, slides)</code> gives one <code>Mark</code> per thing on the board
+            (a <code>Kind</code>, its cell, numbers and whether it is done in that position) and the solution as
+            <code>Lines</code> that turn at Arrows and break at portals. <code>Describe(m, cell, play)</code> is a tooltip
+            for one cell, and <code>Frames(m)</code> is the stored solution slide by slide, each with a caption.</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="assets">ScriptableObjects</h2>
+        <table>
+          <tr><th>Type</th><th>What it holds</th></tr>
+          <tr><td><code>SlidePuzzleAsset</code></td><td>One puzzle: <code>Puzzle</code> and <code>Label</code>, plus
+            shortcuts to its verdict (<code>Width</code>, <code>Height</code>, <code>Solvable</code>, <code>IsUnique</code>,
+            <code>OptimalCount</code>, <code>CanGetStuck</code>, <code>Par</code>, <code>Difficulty</code>,
+            <code>Seed</code>) and <code>Set(data, label)</code>.</td></tr>
+          <tr><td><code>SlidePuzzlePack</code></td><td>An ordered list of puzzles: <code>PackName</code>,
+            <code>Puzzles</code>, <code>Count</code>, <code>Get(index)</code> (null when out of range), <code>Set</code>,
+            <code>Add</code>, <code>Replace(index, data)</code> and <code>Clear()</code>.</td></tr>
+          <tr><td><code>PuzzleAssets</code></td><td><code>CreatePuzzle(data, label)</code> and
+            <code>CreatePack(puzzles, packName)</code> make new instances in memory, which you can save with
+            <code>AssetDatabase.CreateAsset</code> in the editor or use at runtime.</td></tr>
+          <tr><td><code>IPuzzleProvider</code></td><td>Both asset types implement it: <code>AppendTo(List&lt;SlideData&gt;
+            levels)</code> adds their puzzles in order, so one list in the inspector can take either.</td></tr>
+        </table>
+        <p>Both are created by the Ice Slide Generator's Save menu, not by an empty right-click Create.</p>
+      </div>
+
+      <div class="section">
+        <h2 id="demo">Demo components</h2>
+        <p>These are in <span class="k">SimpleIceSlide.Demo</span>. The <a href="demos.html">Demos</a> page explains how
+          they fit together.</p>
+        <table>
+          <tr><th>Type</th><th>What it does</th></tr>
+          <tr><td><code>SlideDemo</code></td><td>The one component the demo scene needs. It builds the board, game, HUD, hub,
+            sounds and effects in code and runs the flow. Fields: <code>Camera</code>, <code>UiThroughCamera</code>,
+            <code>Pitch</code>, <code>HdrpLook</code> and a level pack per mode. Methods include <code>Setup()</code>,
+            <code>PlayEndless(mode, shaped, stars)</code>, <code>PlayLevel(mode, index)</code>,
+            <code>Generate(mode, settings)</code>, <code>Begin(puzzle)</code>, <code>NextGame()</code> and
+            <code>BackToHub()</code>.</td></tr>
+          <tr><td><code>SlideGame</code></td><td>Plays a puzzle on a <code>SlideBoardView</code>: slides against par, falls,
+            undo, restart, hints, the dead-end message and solving by itself, with keyboard, swipe, tap and camera controls
+            (<code>KeyboardInput</code>, <code>PointerInput</code> and <code>CameraControls</code> turn each off or on).
+            Start a game with <code>Begin(puzzle)</code>, drive it with <code>Slide(dir)</code>,
+            <code>Push(screenDir)</code>, <code>Tap(screenPoint)</code>, <code>Undo()</code>, <code>Restart()</code>,
+            <code>ShowHint()</code> and <code>StartAutoSolve()</code>, read <code>Moves</code>, <code>Falls</code>,
+            <code>Solved</code> and <code>DeadEnd</code>, and listen to <code>Moved</code>, <code>Won</code>,
+            <code>Stuck</code>, <code>Message</code>, <code>Cue</code> and <code>Moment</code>. <code>Why(m, play, dir,
+            block)</code> words a refusal for a player.</td></tr>
+          <tr><td><code>SlideBoardView</code></td><td>Builds a puzzle in 3D from meshes made in code, with no prefabs:
+            <code>Build(puzzle)</code>, <code>Show(play)</code> (every gem and cracked tile as it stands in that position),
+            <code>PlacePiece(local)</code>, <code>FrameCamera(camera)</code>, <code>CellWorld(cell)</code> and
+            <code>LocalBounds</code>.</td></tr>
+          <tr><td><code>SlideHud</code></td><td>The in-game HUD and win panel, in uGUI with the built-in font.
+            <code>FreeAreas(camera)</code> says where the board can go without the HUD covering it.</td></tr>
+          <tr><td><code>SlideHub</code></td><td>The front screen: the welcome panel, the mode cards, and each mode's Endless
+            and Level Pack setup.</td></tr>
+          <tr><td><code>SlideDemoMode</code>, <code>SlideModes</code>, <code>SlideEndless</code></td><td>The four demo modes
+            (Classic, Gems, Holes, Tricky Ice), their names, colours and sample puzzles, and the Endless recipe for each mode,
+            board and star count.</td></tr>
+          <tr><td><code>SlidePackProgress</code></td><td>Each pack level's best slides, kept in PlayerPrefs:
+            <code>Best</code>, <code>Record</code>, <code>Clear</code> and <code>NameOf</code>.</td></tr>
+          <tr><td><code>SlideCue</code>, <code>SlideMoment</code></td><td>The game's moments worth a sound (a slide, a stop, a
+            bump, an Arrow, a gem, a crack, a portal, a fall, a hint, a dead end, a rewind, the win), and the same with
+            where it happened, its colour, its direction and, for the win, the board's extent.</td></tr>
+          <tr><td><code>SlideBeeper</code></td><td>Sounds made in code for every <code>SlideCue</code>, with no audio
+            files.</td></tr>
+          <tr><td><code>SlideEffects</code></td><td>Small effects (frost, bursts, shards, swirls and confetti) from a pool of
+            primitives, for every <code>SlideMoment</code>.</td></tr>
+          <tr><td><code>SlideMeshes</code>, <code>MeshBuilder</code></td><td>The meshes, made in code: the puck, the tiles,
+            rocks, gems and every gimmick's shape.</td></tr>
+          <tr><td><code>DemoLook</code>, <code>DemoHdrp</code></td><td>The demo's colours and materials for the active render
+            pipeline, and the HDRP volume that gives it the same look.</td></tr>
+        </table>
+      </div>
+
+      <div class="section">
+        <h2 id="blocks">Building blocks</h2>
+        <p>The pieces the generator is made of are public too, for anyone who wants to build their own pipeline. Most
+          projects never need them.</p>
+        <table>
+          <tr><th>Type</th><th>What it does</th></tr>
+          <tr><td><code>SlideBuilder</code></td><td><code>Build(settings, seed)</code> makes one puzzle from clamped
+            settings and an exact seed and solves it, which is what every <code>SlideGenerator</code> method
+            calls.</td></tr>
+          <tr><td><code>SlideShape</code></td><td>Board outlines: <code>Inside(outline, u, v)</code>,
+            <code>Cut(w, h, outline, notes)</code>, <code>TryParse(rows, ...)</code> for a custom outline, and
+            <code>KeepLargest</code>.</td></tr>
+          <tr><td><code>Rng</code></td><td>The small deterministic random generator, seeded from a string.</td></tr>
+        </table>
+      </div>
+
+    </main>
+  </div>
+
+  <div class="footer">
+    <p>Simple Ice Slide by Living Failure. <a href="about.html">About and support</a></p>
+  </div>
+
+</div>
+</body>
+</html>
