@@ -4,6 +4,42 @@ All notable changes to this package.
 
 ---
 
+## [1.1.0]
+
+### Changed
+
+- **A new look for the demo: a snowy park.** The board is a berry tray of rounded ice tiles on a coral table, Obstacles are
+  snowy pines, plain ground is packed snow and a cracked tile that becomes an Obstacle turns into a block of ice. The menus
+  are snow white panels with real stars for the difficulty and the rating.
+- **The piece is a penguin.** It slides on its belly the way it goes, gets up when it stops and turns to look at you.
+- **The generator's pictures match.** The preview, the PNG and SVG exports and the demo's mode cards are drawn in the same
+  colours, with the penguin and the pines, and the solution line has a light edge so it shows on every tile. Puzzles and
+  seeds are unchanged.
+- **Demo code:** in `DemoLook`, `Puck`, `PuckLight`, `Rock` and `RockTop` are now `Coat`, `Front`, `Pine` and `Snow`,
+  `SlideBoardView.RockHeight` is now `TreeHeight`, and `PuckRadius` and `PuckHeight` in `SlideMeshes` are now
+  `PenguinRadius` and `PenguinHeight`. The generator's own code has no renames.
+
+### Fixed
+
+- **A message stays with its board.** One such as "fell into a hole" could still show on the next puzzle.
+- **The demo's hint arrow no longer covers the piece.** It now lies over the next tile, pointing the way to slide.
+- **A narrow board's picture keeps its whole legend.** Long lines could run off the right edge.
+- **The demo no longer turns white in HDRP.** If its scene had been open in the editor before you pressed Play, HDRP had
+  already made the light far too bright, and the demo made it brighter still. The demo now sets the light's brightness
+  itself. Built-in and URP were never affected.
+- **Re-roll works.** The Re-roll buttons of the puzzle and pack inspectors always failed with an error in the Console:
+  they read the time limit on a background thread, which the editor refuses. The Generate window was never affected.
+- **Cancel during a re-roll cancels.** It keeps the old puzzle and stops a pack's run; it could show an error, or keep a
+  half-finished search. Running out of time now says so in plain words.
+- **Re-roll > Fallbacks no longer says "No fallback puzzles found"** when it found some but couldn't make new ones.
+- **The Generate window fits its space.** The settings column was wider than the window had planned for, which could push
+  the right edge of the puzzle, with its Copy seed button, out of view.
+- **The box for a typed shape grows with it.** It showed only the first few rows of a bigger shape.
+- **Verify and Re-roll in the puzzle inspector leave the layout alone.** Their dialog or progress bar could make Unity log
+  a layout error.
+
+---
+
 ## [1.0.0]
 
 First release.

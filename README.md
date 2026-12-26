@@ -4,7 +4,7 @@
 
 Simple Ice Slide builds a sliding ice puzzle from your settings, then proves it can be solved and works out its **par**, the
 fewest slides it takes. The piece slides the way the player picks and keeps going until something stops it, so the
-puzzle is finding the rocks, edges and patches of ground you can stop against on the way to the goal. It can add Hazards,
+puzzle is finding the walls, edges and patches of ground you can stop against on the way to the goal. It can add Hazards,
 Arrows, pickups, cracked tiles and portals, on square boards or shaped ones. Every puzzle is rated 1 to 5 stars and can be
 saved as a ScriptableObject, exported as a PNG or SVG picture, or played in the included 3D demo.
 
@@ -30,7 +30,7 @@ colour-blind players can tell them apart.
 | **Hazards** | slide into one and the attempt is lost (up to 8). |
 | **Arrows** | carry the piece one cell their way when it enters them, turning or pushing the slide (up to 8). |
 | **Pickups** | must all be taken, by sliding over or stopping on them, before the goal counts (up to 8). |
-| **Cracked tiles** | hold once and break as the piece leaves them, into a rock or a hole (up to 4). |
+| **Cracked tiles** | hold once and break as the piece leaves them, into a wall or a hole (up to 4). |
 | **Portals** | a slide into one end comes out of the other, still sliding the same way (up to 2 pairs). |
 
 ---
@@ -103,17 +103,17 @@ It opens on a welcome screen, then four modes:
 
 | Mode | What you play |
 |---|---|
-| **Classic** | Plain ice and rocks, sometimes with ground spots or a goal you must stop on. |
+| **Classic** | Plain ice and trees, sometimes with ground spots or a goal you must stop on. |
 | **Gems** | Take every gem, then reach the goal. |
-| **Holes** | Holes that swallow the puck, and cracked tiles that turn into holes behind it. |
-| **Tricky Ice** | Arrows, cracked tiles that break into rocks, and portals. |
+| **Holes** | Holes that swallow the penguin, and cracked tiles that turn into holes behind it. |
+| **Tricky Ice** | Arrows, cracked tiles that turn into ice blocks, and portals. |
 
 Each mode has **Endless** puzzles made to your choice of a square or shaped board and difficulty, and a **Level Pack**
-that climbs from 1 star to 5. The demo ships with 44 levels. Play has undo that slides the puck back, restart, hints, a
+that climbs from 1 star to 5. The demo ships with 44 levels. Play has undo that slides the penguin back, restart, hints, a
 dead-end warning, a solver that can play the rest for you, a camera you can turn, tilt and zoom, slides against par, and
 sounds and effects made in code.
 
-Controls: arrow keys, WASD, a swipe or a tap beside the puck to slide. U undo, R restart, H hint, F solve, [ ] turn,
+Controls: arrow keys, WASD, a swipe or a tap beside the penguin to slide. U undo, R restart, H hint, F solve, [ ] turn,
 Home / End tilt, wheel zoom, V reset the view, M mute, Esc for the menu.
 
 ---

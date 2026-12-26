@@ -289,7 +289,7 @@
       <div class="section">
         <h2 id="byhand">A puzzle by hand</h2>
         <p>Fill in the board and the puzzle, check it with <span class="k">SlideRules.Validate</span>, then let the solver
-          write the verdict. This 5 x 5 board puts the goal in the middle with a rock above it, so a slide north up the
+          write the verdict. This 5 x 5 board puts the goal in the middle with a wall above it, so a slide north up the
           middle column stops on it. A pickup in the top right corner has to be fetched first. The comments show what it
           prints.</p>
 <pre><code>using System.Collections.Generic;
@@ -441,8 +441,8 @@ Debug.Log($"Rests on {start.Cell} after passing {string.Join(", ", path)}");   /
             files.</td></tr>
           <tr><td><code>SlideEffects</code></td><td>Small effects (frost, bursts, shards, swirls and confetti) from a pool of
             primitives, for every <code>SlideMoment</code>.</td></tr>
-          <tr><td><code>SlideMeshes</code>, <code>MeshBuilder</code></td><td>The meshes, made in code: the puck, the tiles,
-            rocks, gems and every gimmick's shape.</td></tr>
+          <tr><td><code>SlideMeshes</code>, <code>MeshBuilder</code></td><td>The meshes, made in code: the penguin, the tiles,
+            pines, gems and every gimmick's shape.</td></tr>
           <tr><td><code>DemoLook</code>, <code>DemoHdrp</code></td><td>The demo's colours and materials for the active render
             pipeline, and the HDRP volume that gives it the same look.</td></tr>
         </table>

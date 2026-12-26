@@ -52,7 +52,7 @@
         <p>Open <span class="k">Assets/SimpleIceSlide/Scenes/SimpleIceSlideDemo.unity</span> and press Play. The scene holds
           a camera, a sun, and one object called <strong>Simple Ice Slide Demo</strong> with the
           <span class="k">SlideDemo</span> component and the four level packs assigned. Everything else, from the ice and
-          the puck to the menus, is built in code when the scene starts, so there are no prefabs, models, textures or audio
+          the penguin to the menus, is built in code when the scene starts, so there are no prefabs, models, textures or audio
           files to look after.</p>
         <div class="callout info"><p>The demo reads the mouse, touch and keyboard through the Input System package. If
           nothing happens when you tap or press keys, set <strong>Project Settings &gt; Player &gt; Active Input
@@ -64,7 +64,7 @@
         <p>Add <span class="k">SlideDemo</span> to any object in a scene with a camera and press Play. When it starts, it
           builds:</p>
         <ul>
-          <li>a <strong>Board</strong> child with <span class="k">SlideBoardView</span>, which draws the board, the puck and
+          <li>a <strong>Board</strong> child with <span class="k">SlideBoardView</span>, which draws the board, the penguin and
             every gimmick, and <span class="k">SlideGame</span>, which plays them;</li>
           <li>the <strong>HUD</strong> (<span class="k">SlideHud</span>) and the <strong>hub</strong>
             (<span class="k">SlideHub</span>), both in uGUI with Unity's built-in font;</li>
@@ -102,16 +102,16 @@
           <h4>Endless or Level Pack</h4><p><strong>Endless</strong> lets you pick a <strong>Square</strong> board or
           <strong>Shapes</strong> (a cross, ring, diamond, circle or heart) and a difficulty from 1 to 5 stars, then makes
           a new puzzle to that order on a background thread. <strong>Level Pack</strong> shows the mode's levels as
-          numbered buttons: grey still to do, the mode's colour solved, and gold solved on par. <strong>Play</strong>
+          numbered buttons: pale still to do, the mode's colour solved, and a star on the ones solved on par. <strong>Play</strong>
           starts the first level you haven't solved. The demo remembers your choices for each mode while it
           runs.</p></div></div>
         <div class="step"><div class="step-number">4</div><div class="step-content">
           <h4>Play</h4><p>A card at the top left shows what to do (take the gems, then reach the goal), how the goal stops
-          the puck, the board and its gimmicks, its stars, your slides against par and the hints used, how the gimmicks
+          the penguin, the board and its gimmicks, its stars, your slides against par and the hints used, how the gimmicks
           stand (gems taken, cracked tiles broken, falls), and a line for messages such as why a slide was refused. A
           button bar has Undo, Restart, Hint, Solve and Menu.</p></div></div>
         <div class="step"><div class="step-number">5</div><div class="step-content">
-          <h4>Win</h4><p>The green ring pops on, the puck hops twice, confetti falls, and after a short pause a panel shows
+          <h4>Win</h4><p>The green ring pops on, the penguin hops twice, confetti falls, and after a short pause a panel shows
           your slides, the par and a rating, with <strong>Replay</strong>, <strong>Menu</strong> and <strong>Next</strong>
           (or press Enter). In Endless, Next makes a new puzzle to the same order, and in a pack it goes to the next level,
           then back to the pack after the last one. <strong>Menu</strong> or <strong>Esc</strong> returns to the mode
@@ -122,13 +122,13 @@
         <h2 id="modes">The four modes</h2>
         <table>
           <tr><th>Mode</th><th>Endless puzzles</th></tr>
-          <tr><td>Classic</td><td>Plain ice and rocks, on a board that grows with the stars: 5 x 5 at 1 star, 6 x 6 at 2,
+          <tr><td>Classic</td><td>Plain ice and trees, on a board that grows with the stars: 5 x 5 at 1 star, 6 x 6 at 2,
             8 x 8 at 3, 11 x 11 at 4 and 14 x 14 at 5. From 2 stars some puzzles add ground spots, and from 3 stars every
             other puzzle makes you stop on the goal instead of being caught by it.</td></tr>
           <tr><td>Gems</td><td>1 gem at 1 star, 2 at 2 and 3 stars, 3 at 4 and 4 at 5, on boards from 5 x 5 to 10 x
             10.</td></tr>
           <tr><td>Holes</td><td>1 hole at 1 and 2 stars, 2 at 3 and 4, and 3 at 5, on boards from 5 x 5 to 13 x 13. At 4
-            stars every other puzzle also has a cracked tile that breaks into a hole behind the puck.</td></tr>
+            stars every other puzzle also has a cracked tile that turns into a hole behind the penguin.</td></tr>
           <tr><td>Tricky Ice</td><td>An Arrow at 1 star, two Arrows or a cracked tile at 2, a portal pair or two cracked
             tiles at 3, a portal pair with an Arrow or two cracked tiles with two Arrows at 4, and two portal pairs or a
             portal pair, a cracked tile and an Arrow at 5.</td></tr>
@@ -146,7 +146,7 @@
         <h2 id="packs">The level packs</h2>
         <p>The demo ships with <strong>44 levels</strong> in four packs in
           <span class="k">Assets/SimpleIceSlide/Generated</span>. Each was made by the generator from a fixed seed, landed
-          exactly on the stars it was made for, has every gimmick in plain sight (none under the puck at the start), and
+          exactly on the stars it was made for, has every gimmick in plain sight (none under the penguin at the start), and
           was played through to par to check it. They are ordinary <span class="k">SlidePuzzlePack</span> assets, so you
           can open them in the inspector, read their analysis, or export them as printable pictures.</p>
         <table>
@@ -173,31 +173,32 @@
         <p>The controls are listed at the bottom of the screen while you play, and in the
           <a href="quick-start.html#play">Quick Start</a>. A few details:</p>
         <ul>
-          <li><strong>Sliding:</strong> the arrow keys, WASD and swipes slide the puck the way that looks closest on screen,
-            so the controls stay right however the camera is turned. A tap beside the puck slides it toward the tap. A key
-            pressed mid-slide waits for the slide to end. The puck speeds up, glides at about 0.07 seconds a cell and slows
-            to a stop.</li>
-          <li><strong>The board reacts:</strong> an Arrow turns the puck, the puck shrinks into a portal and grows out of its
-            twin, a gem spins up and away leaving its dashed outline, and a cracked tile breaks as the puck leaves it, with
-            a rock rising out of it or the tile dropping away into a hole.</li>
-          <li><strong>A fall:</strong> a slide into a hole plays out, the puck sinks into the pit, and then it goes back to
+          <li><strong>Sliding:</strong> the arrow keys, WASD and swipes slide the penguin the way that looks closest on screen,
+            so the controls stay right however the camera is turned. A tap beside the penguin slides it toward the tap. A key
+            pressed mid-slide waits for the slide to end. The penguin drops onto its
+            belly, speeds up, glides at about 0.07 seconds a cell and slows
+            to a stop, then gets up and looks at you.</li>
+          <li><strong>The board reacts:</strong> an Arrow turns the penguin, the penguin shrinks into a portal and grows out of its
+            twin, a gem spins up and away leaving its dashed outline, and a cracked tile breaks as the penguin leaves it, with
+            a block of ice rising out of it or the tile dropping away into a hole.</li>
+          <li><strong>A fall:</strong> a slide into a hole plays out, the penguin sinks into the pit, and then it goes back to
             where it was before that slide. A fall isn't counted as a move, and the card counts the falls.</li>
-          <li><strong>A refused slide</strong> nudges the puck toward that way, and the card says why in plain words:
-            "That's the edge of the board.", "A rock is in the way.", "That cracked tile has broken into a rock." or "That
-            slide would never end: the Arrows would carry the piece round in a circle." Reaching the goal with gems left
+          <li><strong>A refused slide</strong> nudges the penguin toward that way, and the card says why in plain words:
+            "That's the edge of the board.", "A tree is in the way.", "That cracked tile has turned into a block of ice." or "That
+            slide would never end: the Arrows would carry the penguin round in a circle." Reaching the goal with gems left
             says how many are left.</li>
           <li><strong>Undo</strong> shows the board as it was before the last slide (a gem back, a broken tile whole again)
-            and slides the puck back the way it came, through portals included. <strong>Restart</strong> pops the puck back
+            and slides the penguin back the way it came, through portals included. <strong>Restart</strong> pops the penguin back
             in on its start.</li>
-          <li><strong>Hint</strong> floats a purple arrow beside the puck the way a best solution slides next. When a slide
+          <li><strong>Hint</strong> floats a red arrow beside the penguin the way a best solution slides next. When a slide
             leaves no way to the goal, the card says "No way to finish from here: undo or restart" and keeps saying it until
             you do, and Hint is greyed out.</li>
           <li><strong>Solve</strong> (or F) plays the rest by itself, one best slide at a time, starting again from the
             beginning if you are at a dead end. The button says Stop meanwhile, and F or R stops it.</li>
           <li><strong>The view:</strong> the camera frames the board in the space the HUD leaves free, in landscape or
             portrait, and again whenever the window changes shape. Turn, tilt and zoom it with the keys or the mouse, and
-            when zoomed in it follows the puck.</li>
-          <li><strong>The rating</strong> on the win panel is 3 pips on par, 2 a little over (up to 2 slides, or a quarter
+            when zoomed in it follows the penguin.</li>
+          <li><strong>The rating</strong> on the win panel is 3 stars on par, 2 a little over (up to 2 slides, or a quarter
             of the par on longer puzzles) and 1 beyond that.</li>
         </ul>
       </div>
@@ -205,14 +206,14 @@
       <div class="section">
         <h2 id="sound">Sounds and effects</h2>
         <p><span class="k">SlideBeeper</span> makes every sound in code when the demo starts: an icy swish as a slide
-          starts and a soft thud as the puck stops (a few versions of each, so a run of slides doesn't sound robotic), a
+          starts and a soft thud as the penguin stops (a few versions of each, so a run of slides doesn't sound robotic), a
           dull bump for a refused slide, a two-note tick for an Arrow, a sparkle for a gem, snaps and a glassy ping for a
           cracked tile breaking, a whoosh for a portal, a falling plop for a fall, a ping for a hint, two falling notes for
           a dead end, a rewind for undo and restart, a win arpeggio and a button blip. <strong>M</strong> mutes it. There is
           no music.</p>
-        <p><span class="k">SlideEffects</span> adds small effects made from a pool of tiny cubes: frost behind the puck as
-          it sets off and ahead of it as it stops or bumps, a flick of blue at an Arrow, sparkles from a gem, shards from a
-          cracked tile, a swirl at both ends of a portal, an orange splash round a hole the puck falls into, and confetti
+        <p><span class="k">SlideEffects</span> adds small effects made from a pool of tiny cubes: frost behind the penguin as
+          it sets off and ahead of it as it stops or bumps, a flick of pink at an Arrow, sparkles from a gem, shards from a
+          cracked tile, a swirl at both ends of a portal, a red splash round a hole the penguin falls into, and confetti
           over the whole board for the win. Nothing is created or destroyed while you play, and because the effects use the
           demo's ordinary materials, they look the same in every render pipeline.</p>
       </div>
@@ -251,7 +252,7 @@ game.Slide(Dirs.East);                                 // slide from your own co
             code can slide either way, with <code>Slide(dir)</code>, <code>Push(screenDirection)</code> and
             <code>Tap(screenPoint)</code>, and call <code>Undo()</code>, <code>Restart()</code>, <code>ShowHint()</code>
             and <code>StartAutoSolve()</code>. Set <code>PointerBlocked</code> so a press over your own UI doesn't slide the
-            puck.</li>
+            penguin.</li>
           <li><strong>The camera</strong> is yours unless you turn on <code>CameraControls</code>, which lets the game frame
             the board and gives players the turn, tilt and zoom controls. <code>FrameAreas</code> keeps the board in the
             parts of the screen your UI leaves free.</li>
@@ -267,7 +268,7 @@ game.Slide(Dirs.East);                                 // slide from your own co
             <code>HintsUsed</code> and <code>CanUndo</code> into your own UI.</li>
           <li><strong>The look:</strong> the colours and materials are in <span class="k">DemoLook.cs</span>, the meshes in
             <span class="k">SlideMeshes.cs</span> and <span class="k">SlideBoardView.cs</span>, and <code>CellTime</code>
-            sets how long the puck takes to cross a cell (0.07 seconds by default).</li>
+            sets how long the penguin takes to cross a cell (0.07 seconds by default).</li>
           <li><strong>Without the 3D view:</strong> keep a <span class="k">SlidePlay</span> and use
             <span class="k">SlideRules</span> directly, as in the <a href="quick-start.html#own">Quick Start</a>.</li>
         </ul>
